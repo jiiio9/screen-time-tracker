@@ -1,5 +1,4 @@
 const { exec } = require('child_process');
-const { app } = require('electron');
 
 const PS_SCRIPT = `
 [Console]::OutputEncoding=[Text.Encoding]::UTF8

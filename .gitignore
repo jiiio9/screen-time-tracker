@@ -1,0 +1,31 @@
+# dependencies
+node_modules/
+.build-staging/
+
+# build output & packaged binaries
+dist/
+out/
+release/
+*.exe
+*.blockmap
+*.zip
+
+# runtime data / local secrets
+*.db
+*.db.bak
+*.db.tmp
+*.corrupt-*.bak
+*.log
+.env
+.env.*
+
+# caches
+.cache/
+__pycache__/
+*.pyc
+
+# editor / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

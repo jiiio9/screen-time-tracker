@@ -1,0 +1,62 @@
+{
+  "name": "screen-time-tracker",
+  "version": "1.0.0",
+  "description": "屏幕时间统计器 - 记录和分析电脑应用使用时间",
+  "main": "main.js",
+  "author": "Jiiio9",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/jiiio9/screen-time-tracker.git"
+  },
+  "homepage": "https://github.com/jiiio9/screen-time-tracker#readme",
+  "scripts": {
+    "start": "set ELECTRON_RUN_AS_NODE=&& electron .",
+    "build": "electron-builder --win portable",
+    "build:installer": "electron-builder --win",
+    "test": "node --test test/core.test.js"
+  },
+  "build": {
+    "appId": "com.screentimetracker.app",
+    "electronDownload": {
+      "mirror": "https://npmmirror.com/mirrors/electron/"
+    },
+    "productName": "屏幕时间统计器",
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "main.js",
+      "preload.js",
+      "src/**/*",
+      "renderer/**/*",
+      "assets/**/*"
+    ],
+    "win": {
+      "target": [
+        {
+          "target": "portable",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "assets/icon.png",
+      "signAndEditExecutable": false
+    },
+    "portable": {
+      "artifactName": "ScreenTimeTracker.exe"
+    }
+  },
+  "devDependencies": {
+    "electron": "^33.4.0",
+    "electron-builder": "^25.0.0",
+    "rcedit": "^5.0.2"
+  },
+  "dependencies": {
+    "chart.js": "^4.4.0",
+    "sql.js": "^1.10.0"
+  },
+  "author": "Jiiio9",
+  "license": "MIT"
+}

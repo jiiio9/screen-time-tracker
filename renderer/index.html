@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline';">
+  <title>屏幕时间统计器</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="header">
+    <div class="header-left">
+      <span class="logo">🕐 屏幕时间统计器</span>
+    </div>
+    <div class="header-right">
+      <button class="btn-icon" id="btnRefresh" title="立即刷新">🔄</button>
+      <button class="btn-icon" id="btnEditMode" title="编辑布局">📐</button>
+      <span class="tracking-status" id="trackingStatus">
+        <span class="status-dot"></span> 跟踪中
+      </span>
+      <button class="btn-icon" id="btnSettings" title="设置">⚙️</button>
+    </div>
+  </header>
+
+  <nav class="tabs">
+    <button class="tab active" data-tab="today">📊 今日</button>
+    <button class="tab" data-tab="daily">📅 每日</button>
+    <button class="tab" data-tab="weekly">📈 每周</button>
+    <button class="tab" data-tab="monthly">📆 每月</button>
+    <button class="tab" data-tab="comparison">🔄 对比</button>
+  </nav>
+
+  <!-- 编辑模式工具栏 -->
+  <div class="edit-toolbar" id="editToolbar">
+    <span class="edit-toolbar-hint">📐 编辑模式 — 拖拽模块标题可交换顺序</span>
+    <div class="edit-toolbar-actions">
+      <button class="btn btn-sm" id="btnResetLayout">恢复默认布局</button>
+      <button class="btn btn-sm btn-primary" id="btnExitEdit">完成</button>
+    </div>
+  </div>
+
+  <main class="content" id="dashboard">
+    <!-- ====== 今日标签页 ====== -->
+    <section class="tab-content active" id="tab-today">
+      <div class="puzzle-grid" id="grid-today">
+        <!-- 今日总时长 -->
+        <div class="puzzle-piece" data-piece="today-total" data-w="2" data-h="1">
+          <div class="piece-header"><span class="piece-icon">🕐</span><span>今日总时长</span></div>
+          <div class="piece-body"><div class="stat-big" id="todayTotal">--</div></div>
+          
+        </div>
+        <!-- 使用应用数 -->
+        <div class="puzzle-piece" data-piece="today-count" data-w="2" data-h="1">
+          <div class="piece-header"><span class="piece-icon">📱</span><span>使用应用数</span></div>
+          <div class="piece-body"><div class="stat-big" id="todayAppCount">--</div></div>
+          
+        </div>
+        <!-- 最常用应用 -->
+        <div class="puzzle-piece" data-piece="today-top" data-w="2" data-h="1">
+          <div class="piece-header"><span class="piece-icon">🏆</span><span>最常用应用</span></div>
+          <div class="piece-body"><div class="stat-big" id="todayTopApp">--</div></div>
+          
+        </div>
+        <!-- 应用使用柱状图 -->
+        <div class="puzzle-piece" data-piece="today-bar" data-w="3" data-h="3">
+          <div class="piece-header"><span class="piece-icon">📊</span><span>应用使用时长 (Top 10)</span></div>
+          <div class="piece-body"><div class="chart-wrap"><canvas id="barChartToday"></canvas></div></div>
+          
+        </div>
+        <!-- 分类占比饼图 -->
+        <div class="puzzle-piece" data-piece="today-pie" data-w="3" data-h="3">
+          <div class="piece-header"><span class="piece-icon">🥧</span><span>分类占比</span></div>
+          <div class="piece-body"><div class="chart-wrap"><canvas id="pieChartToday"></canvas></div></div>
+          
+        </div>
+        <!-- 每小时使用分布 -->
+        <div class="puzzle-piece" data-piece="today-hourly" data-w="6" data-h="3">
+          <div class="piece-header"><span class="piece-icon">🔥</span><span>每小时使用分布</span></div>
+          <div class="piece-body"><div class="chart-wrap"><canvas id="hourlyBarToday"></canvas></div></div>
+          
+        </div>
+      </div>
+    </section>
+
+    <!-- ====== 每日标签页 ====== -->
+    <section class="tab-content" id="tab-daily">
+      <div class="puzzle-grid" id="grid-daily">
+        <div class="puzzle-piece" data-piece="daily-bar" data-w="6" data-h="2">
+          <div class="piece-header"><span>📅 过去 7 天每日总时长</span></div>
+          <div class="piece-body"><div class="chart-wrap"><canvas id="barChartDaily"></canvas></div></div>
+        </div>
+        <div class="puzzle-piece" data-piece="daily-list" data-w="3" data-h="3">
+          <div class="piece-header"><span>📋 每日明细（点击日期查看详情）</span></div>
+          <div class="piece-body"><div class="daily-list" id="dailyList"></div></div>
+        </div>
+        <div class="puzzle-piece" data-piece="daily-detail" data-w="3" data-h="3" id="dailyDetailPiece">
+          <div class="piece-header"><span id="dailyDetailTitle">🔍 选择日期查看详情</span></div>
+          <div class="piece-body" id="dailyDetailBody">
+            <div class="empty-state"><div class="empty-icon">👆</div><div class="empty-text">点击左侧日期查看当天详情</div></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ====== 每周标签页 ====== -->
+    <section class="tab-content" id="tab-weekly">
+      <div class="puzzle-grid" id="grid-weekly">
+        <div class="puzzle-piece" data-piece="weekly-bar" data-w="6" data-h="3">
+          <div class="piece-header"><span>📈 过去 4 周使用时长</span></div>
+          <div class="piece-body"><div class="chart-wrap"><canvas id="barChartWeekly"></canvas></div></div>
+          
+        </div>
+      </div>
+    </section>
+
+    <!-- ====== 每月标签页 ====== -->
+    <section class="tab-content" id="tab-monthly">
+      <div class="puzzle-grid" id="grid-monthly">
+        <div class="puzzle-piece" data-piece="monthly-bar" data-w="6" data-h="3">
+          <div class="piece-header"><span>📆 过去 6 个月使用时长</span></div>
+          <div class="piece-body"><div class="chart-wrap"><canvas id="barChartMonthly"></canvas></div></div>
+          
+        </div>
+      </div>
+    </section>
+
+    <!-- ====== 对比标签页 ====== -->
+    <section class="tab-content" id="tab-comparison">
+      <div class="comparison-controls">
+        <select id="compareType">
+          <option value="daily">按日对比</option>
+          <option value="weekly">按周对比</option>
+          <option value="monthly">按月对比</option>
+        </select>
+        <input type="date" id="compareStart">
+        <span>至</span>
+        <input type="date" id="compareEnd">
+        <button class="btn" id="btnCompare">查询</button>
+      </div>
+      <div class="puzzle-grid" id="grid-comparison">
+        <div class="puzzle-piece" data-piece="compare-bar" data-w="3" data-h="3">
+          <div class="piece-header"><span>📊 时间段总览</span></div>
+          <div class="piece-body"><div class="chart-wrap"><canvas id="barChartCompare"></canvas></div></div>
+          
+        </div>
+        <div class="puzzle-piece" data-piece="compare-pie" data-w="3" data-h="3">
+          <div class="piece-header"><span>🥧 分类占比对比</span></div>
+          <div class="piece-body"><div class="chart-wrap"><canvas id="pieChartCompare"></canvas></div></div>
+          
+        </div>
+        <div class="puzzle-piece" data-piece="compare-line" data-w="6" data-h="3">
+          <div class="piece-header"><span>📈 每日趋势</span></div>
+          <div class="piece-body"><div class="chart-wrap"><canvas id="lineChartCompare"></canvas></div></div>
+          
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- 设置面板 -->
+  <aside class="settings-panel" id="settingsPanel">
+    <div class="settings-header">
+      <h2>⚙️ 设置</h2>
+      <button class="btn-icon" id="btnCloseSettings">✕</button>
+    </div>
+    <div class="settings-body">
+      <div class="settings-section">
+        <h3>🎨 主题颜色</h3>
+        <div class="theme-options" id="themeOptions">
+          <button class="theme-btn active" data-theme="default-light">
+            <span class="theme-preview rainbow"></span> 默认浅色
+          </button>
+          <button class="theme-btn" data-theme="default-dark">
+            <span class="theme-preview" style="background:#7986CB"></span> 暗色模式
+          </button>
+          <button class="theme-btn" data-theme="ocean">
+            <span class="theme-preview" style="background:#00BCD4"></span> 海洋蓝
+          </button>
+          <button class="theme-btn" data-theme="green">
+            <span class="theme-preview" style="background:#4CAF50"></span> 清新绿
+          </button>
+          <button class="theme-btn" data-theme="purple">
+            <span class="theme-preview" style="background:#7C4DFF"></span> 优雅紫
+          </button>
+          <button class="theme-btn" data-theme="orange">
+            <span class="theme-preview" style="background:#FF9800"></span> 活力橙
+          </button>
+          <button class="theme-btn" data-theme="rose">
+            <span class="theme-preview" style="background:#E91E63"></span> 玫瑰红
+          </button>
+        </div>
+        <div class="custom-color">
+          <label>自定义主色调：</label>
+          <input type="color" id="customColor" value="#4A90D9">
+        </div>
+      </div>
+      <div class="settings-section">
+        <h3>📂 应用分类管理</h3>
+        <p style="font-size:11px;color:var(--text-muted);margin-bottom:6px">右键点击应用可隐藏/改名</p>
+        <input type="text" id="appSearch" placeholder="🔍 搜索应用..." style="width:100%;padding:6px 10px;border:1px solid var(--border-color);border-radius:6px;font-size:12px;margin-bottom:8px;background:var(--bg-secondary);color:var(--text-primary);outline:none" autocomplete="off">
+        <div class="app-list" id="appList"></div>
+      </div>
+      <div class="settings-section" id="hiddenAppsSection" style="display:none">
+        <h3>🙈 已隐藏应用</h3>
+        <div class="app-list" id="hiddenAppList"></div>
+      </div>
+      <div class="settings-section">
+        <h3>🔧 其他</h3>
+        <label class="setting-row">
+          <span>开机自动启动</span>
+          <input type="checkbox" id="autoStart">
+        </label>
+        <label class="setting-row">
+          <span>精确到秒</span>
+          <input type="checkbox" id="showSeconds">
+        </label>
+        <label class="setting-row">
+          <span>空闲检测阈值</span>
+          <select id="idleThreshold">
+            <option value="120">2 分钟</option>
+            <option value="300" selected>5 分钟</option>
+            <option value="600">10 分钟</option>
+            <option value="900">15 分钟</option>
+          </select>
+        </label>
+      </div>
+    </div>
+  </aside>
+  <div class="settings-overlay" id="settingsOverlay"></div>
+
+  <!-- 右键菜单 -->
+  <div class="context-menu" id="contextMenu" style="display:none">
+    <div class="ctx-item" data-action="hide">🙈 隐藏此应用</div>
+    <div class="ctx-item" data-action="show">👁️ 取消隐藏</div>
+    <div class="ctx-item" data-action="rename">✏️ 自定义名称</div>
+  </div>
+
+  <script src="../node_modules/chart.js/dist/chart.umd.js"></script>
+  <script src="themes.js"></script>
+  <script src="charts.js"></script>
+  <script src="components/summary.js"></script>
+  <script src="components/bar-chart.js"></script>
+  <script src="components/comparison.js"></script>
+  <script src="components/settings.js"></script>
+  <script src="components/dashboard.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
